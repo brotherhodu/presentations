@@ -36,8 +36,17 @@ GitHub Pages 3가지 방식 — `/presentation` 스킬의 5단계 참고. worksp
 
 ## 📑 인덱스
 
-| 발표 | 작성일 | 빠르게 열기 |
-|---|---|---|
-| [1인 창업자의 AI-Native 빌드 시스템](./solo-founder-system/) | 2026-05-05 | `open second-brain/presentation/solo-founder-system/index.html` |
+| 발표 | 작성일 | 🌐 Live | 💻 로컬 |
+|---|---|---|---|
+| [1인 창업자의 AI-Native 빌드 시스템](./solo-founder-system/) | 2026-05-05 | [브라우저에서 열기](https://brotherhodu.github.io/presentations/solo-founder-system/) | `open second-brain/presentation/solo-founder-system/index.html` |
 
-각 행의 "빠르게 열기" 명령은 workspace 루트에서 실행. 또는 Finder에서 해당 `index.html` 더블클릭.
+- **Live**: 별도 public repo [`brotherhodu/presentations`](https://github.com/brotherhodu/presentations)로 publish됨.
+- **로컬**: workspace 루트에서 명령 실행, 또는 Finder에서 해당 `index.html` 더블클릭.
+
+## 🔄 Publish 갱신 (슬라이드 수정 후)
+
+```bash
+git subtree push --prefix second-brain/presentation presentations main
+```
+
+workspace 루트에서 실행. `second-brain/presentation/` 디렉토리만 분리해서 별도 repo의 main 브랜치로 push. GitHub Pages가 1-2분 후 자동 rebuild.

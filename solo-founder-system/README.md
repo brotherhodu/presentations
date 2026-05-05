@@ -19,8 +19,20 @@
 - `index.html` — **단일 파일**. 슬라이드 콘텐츠 인라인 (markdown은 `<textarea data-template>` 안). 편집도 여기서.
 - `README.md` — 이 파일.
 
-## Preview — 더블클릭이면 끝
+## Preview
 
+### 🌐 Live (GitHub Pages)
+https://brotherhodu.github.io/presentations/solo-founder-system/
+
+별도 public repo [`brotherhodu/presentations`](https://github.com/brotherhodu/presentations)에 publish됨. workspace 본체는 private 유지. 슬라이드 수정 후 publish 갱신은:
+
+```bash
+git subtree push --prefix second-brain/presentation presentations main
+```
+
+(workspace 루트에서 실행. 1-2분 후 GitHub Pages가 자동 rebuild.)
+
+### 💻 로컬 (오프라인)
 ```bash
 open /Users/namdong-ug/Desktop/projects/workspace/second-brain/presentation/solo-founder-system/index.html
 ```
