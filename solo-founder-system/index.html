@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>1인 창업자의 AI-Native 빌드 시스템</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reset.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/theme/black.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/highlight/monokai.css" />
+  <style>
+    /* 배경 — 순수 검정 */
+    html, body, .reveal-viewport, .reveal { background: #000; }
+
+    /* 본문 — 기본 폰트 사이즈 축소 (default ~40px → 28px), 글씨 톤 흐리게 */
+    .reveal { font-size: 28px; color: #bbb; }
+
+    /* 모든 콘텐츠 가운데 정렬 */
+    .reveal .slides section { text-align: center; }
+
+    /* 헤딩 — 강조색 sky blue, 대문자 변환 X */
+    .reveal h1, .reveal h2, .reveal h3 { text-transform: none; text-align: center; }
+    .reveal h1 { font-size: 1.8em; color: #38bdf8; }
+    .reveal h2 { font-size: 1.3em; color: #38bdf8; }
+    .reveal h3 { font-size: 1.05em; color: #fbbf24; }
+
+    /* **bold** 강조 — sky blue */
+    .reveal strong { color: #38bdf8; }
+
+    /* 표 — 박스 가운데 정렬 */
+    .reveal section table { font-size: 0.7em; margin: 0 auto; }
+
+    /* 인용 (>) — 박스는 가운데, 안쪽 텍스트는 좌측 정렬 (가독성) */
+    .reveal blockquote {
+      border-left: 3px solid #38bdf8;
+      padding: 0.5em 1em;
+      font-style: normal;
+      display: inline-block;
+      text-align: left;
+    }
+
+    /* 리스트 — 박스 가운데, 안쪽 좌측 (불릿 깔끔하게) */
+    .reveal ul, .reveal ol {
+      display: inline-block;
+      text-align: left;
+      margin: 0 auto;
+    }
+    .reveal ul li { margin-bottom: 0.4em; }
+
+    /* 인라인 코드 */
+    .reveal code { background: #1e1e1e; padding: 0 0.3em; border-radius: 3px; color: #38bdf8; }
+
+    /* 코드 블록 — 좌측 정렬 (코드는 가운데 정렬하면 이상) */
+    .reveal pre { font-size: 0.55em; text-align: left; }
+
+    /* 작은 캡션용 */
+    .reveal .small { font-size: 0.7em; opacity: 0.8; }
+  </style>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+      <section data-markdown
+               data-separator="^---$"
+               data-separator-vertical="^----$"
+               data-separator-notes="^Note:">
+<textarea data-template>
+# 1인 창업자의 AI-Native 빌드 시스템
+## 두 자아 · 네 역할 · 무한 leverage
+
+작성: 2026-05-05 · brotherhodu
+
+Note:
+30초 자기소개. "지금 1인 창업자고, 제품과 회사를 동시에 만드는 중. 오늘은 그 인프라를 보여드린다."
+
+---
+
+## The Golden Age
+
+> "1명 + AI = 20인 팀의 work."
+
+### 작업별 압축비
+
+| Task | 인간 팀 | AI-assisted | 압축비 |
+|---|---|---|---|
+| 보일러플레이트 | 2일 | 15분 | ~100x |
+| 테스트 작성 | 1일 | 15분 | ~50x |
+| 기능 구현 | 1주 | 30분 | ~30x |
+| 아키텍처 | 2일 | 4시간 | ~5x |
+
+이 표가 **모든 build-vs-skip 결정**을 다시 쓴다.
+
+Note:
+"마지막 10%까지 완전하게 만드는 비용이 거의 0이 됐다. 그러면 모든 결정이 바뀐다."
+
+---
+
+## 무엇이 다른가
+
+### 옛날
+> "human engineering time이 병목. 90%만 하고 ship."
+
+### 지금
+> "engineering barrier가 사라졌다. 남은 건 **taste**와 **judgment**."
+
+→ 1인이 20인 팀의 일을 하고, 4명 + AI는 100인의 일을 한다.
+
+---
+
+## 두 자아의 분리
+
+같은 사람이지만 **작업 디렉토리 자체를 갈아쓴다**.
+
+```
+workspace/
+├── ideas/           ← PM 자아의 입구
+├── projects/        ← PM 자아 — 한 product를 만든다
+├── second-brain/    ← Founder 자아 — 회사를 설계한다
+├── study/           ← 학습 노트 (공통)
+└── .claude/         ← 공통 인프라 (skill · agent · command)
+```
+
+Note:
+"두 자아는 다른 시간 지평을 가진다. PM은 이번 주 ship할 것. Founder는 1년 뒤 회사 모양."
+
+---
+
+## Part 1 — Product 만들기
+### (PM 자아)
+
+workspace 공통 인프라 → product 라이프사이클 → 실제 product
+
+---
+
+## workspace 차원 — 공통 인프라
+
+### `.claude/skills/` (모든 product가 공유)
+
+- `/idea <메모>` — 씨앗 캡처
+- `/product-prd` — 비전·미션·타겟 PRD
+- `/prd <기능>` — 기능 단위 PRD
+- `/kickoff` — 브랜치 → 구현 → PR → 배포
+- `/warm-up` · `/wrap-up` — 세션 시작·종료
+
+### `.claude/agents/` (subagent — 분야별 전문가)
+
+- `cofounder-pb` — Product Builder 공동창업자
+
+product 1개에 묶이지 않는다. 회사의 head들은 모든 product 라인을 들여다본다.
+
+---
+
+## product 차원 — 한 제품의 라이프사이클
+
+```
+/idea         씨앗 메모
+   ↓
+/product-prd  비전·타겟·스택 정의 → 새 디렉토리 + GitHub repo
+   ↓
+/prd          기능 단위 PRD
+   ↓
+/kickoff      브랜치 → 구현 → PR → 배포
+   ↓
+/wrap-up      KANBAN 갱신 + study 노트
+```
+
+각 product는 **독립 git repo**. workspace에서 nested.
+
+---
+
+## 실제 product
+
+### `product-apptech-hub`
+앱테크 정보(짤짤이·당첨각·정답지)를 매일 새벽 5시에 자동 수집·게시.
+Vercel Cron + Postgres + Drizzle + Cheerio.
+
+### `product-todo`
+루틴 vs 일반 할 일 분리 PWA. localStorage 격리 + Blob 내보내기.
+
+### Ship 상태
+두 product 모두 **production 배포 진행 중**.
+
+Note:
+실제 배포된 URL이나 스크린샷 1-2개 추가하면 좋음.
+
+---
+
+## Part 2 — Company 만들기
+### (Founder 자아)
+
+회사 비전 → second-brain 구조 → agent 채용
+
+---
+
+## 회사 비전 — 4명 + AI = 100인 팀
+
+| 직무 | 인원 | 역할 |
+|---|---|---|
+| **Product Builder** | 2 (창업자) | AI-Native로 제품 atoz 찍어냄 |
+| **Ops Engineer** | 1 | AI 환경 + 토큰 효율 + 일관성·퀄리티 + 배포 파이프라인 |
+| **Sales Hacker** | 1 | GTM + 유저 획득 + Viral Growth |
+
+### Lean by design
+- 두 명의 P.Builder가 *각각 창업자*.
+- Ops와 Sales는 **천재** 1명씩. 더 안 뽑는다.
+- 모두 AI를 손발처럼 쓴다.
+
+Note:
+"왜 4명? 더 적으면 product builder가 ops·sales까지 다 함. 더 많으면 lean 깨진다."
+
+---
+
+## second-brain — Founder 자아의 작업 공간
+
+```
+second-brain/
+├── thoughts/        ← 날것의 생각
+├── develop/         ← agent가 발전시킨 산출물
+├── domains/         ← 분야별 누적 지식
+│   └── agent-design/   ← 우리가 어떻게 agent를 설계하는가
+├── presentation/    ← 이 슬라이드처럼 발표 자료
+├── ETHOS.md         ← 8 원칙 (회사 헌법)
+├── KANBAN.md        ← 진행 상황
+└── CLAUDE.md        ← Founder 자아 컨벤션
+```
+
+---
+
+## Agent로 head들을 채용하기
+
+회사 비유: 한 product의 PM이 회사 head들에게 검토 요청 → 우리는 그걸 **subagent**로 구현.
+
+### 채용 현황 (2026-05-05)
+
+| Agent | 직무 | 상태 |
+|---|---|---|
+| `cofounder-pb` | Product Builder | ✅ v0.1 정의 + 시뮬레이션 검증 |
+| `ops-engineer` | Ops Engineer | ⏳ 다음 |
+| `sales-hacker` | Sales Hacker | ⏳ 그 다음 |
+
+각 agent는 `.claude/agents/<role>.md` 한 파일. 페르소나 · cognitive patterns · phase 워크플로 박혀있음.
+
+---
+
+## ETHOS — 회사 헌법 (8 원칙)
+
+모든 agent에 자동 주입.
+
+### gstack에서 차용한 4 원칙
+1. **호수를 끓여라** — AI 시대 완전성은 거의 0
+2. **만들기 전에 검색하라** — 3 layer · EUREKA
+3. **사용자가 결정한다** — AI는 추천, 사용자는 결정
+4. **자신을 위해 만들어라** — 본인 문제부터
+
+### 한국 컨텍스트로 추가한 4 원칙
+5. **Voice 보호** — GPT-tic 한국어 금지
+6. **Anti-Sycophancy** — "흥미로운 접근" 같은 동의 카탈로그 금지
+7. **AskUserQuestion 양식** — Context · Question · 추천 · A/B/C
+8. **2-3 Alternatives 강제** — Minimal viable / Ideal architecture
+
+Note:
+"이게 헌법인 이유: 새 agent를 만들 때마다 voice가 흐려질 수 있으니, 모든 agent가 동일 가치관을 공유."
+
+---
+
+## gstack에서 배운 것
+
+> Garry Tan의 89k★ Claude Code setup. MIT.
+
+### 이식한 패턴
+- 분야별 거장의 cognitive patterns (Bezos · Munger · Jobs · Horowitz · Beck · Rams …)
+- 페르소나 = 컨텍스트 격리된 subagent
+- AskUserQuestion 일관 양식
+- 2-3 alternatives mandatory
+- Tier-based 관계 deepening (1번째 vs 8번째 방문이 다른 톤)
+
+### 변형한 패턴
+- 외부 mentor 톤 → **내부 동료** 톤 (1인 창업자에겐 같은 배 탄 동료가 더 valuable)
+- 한국어 voice 룰 별도 정의
+
+Note:
+"gstack 자체는 영문 + 외부 mentor 톤. 그대로 직역하면 취조 느낌이라, 동료 voice로 변형."
+
+---
+
+## 현재 상태 (2026-05-05)
+
+### Done
+- second-brain v0.1 인프라
+- ETHOS.md 8 원칙
+- 첫 agent `cofounder-pb` 정의 + 시뮬레이션 검증
+- 두 product (apptech-hub, todo) production 배포
+
+### Next (KANBAN 순서)
+1. cofounder-pb 진짜 호출 검증
+2. hotdeal-aggregator 본진단 재개
+3. prompt 보강
+4. 두 번째 head 채용 (ops-engineer)
+5. ETHOS 보강
+
+---
+
+## Taste와 Judgment, 무슨 뜻?
+
+| 용어 | 뜻 |
+|---|---|
+| **Taste** | *뭘 만들 가치가 있는지* 고르는 안목 — 우선순위, 디자인 감각, 사용자가 진짜 원하는 것 알아보기 |
+| **Judgment** | *상황별 트레이드오프*를 결정하는 능력 — "지금 ship? 더 다듬어?", "이 feedback 반영? 무시?" |
+
+AI가 *engineering*을 대부분 가능하게 만들었다.
+차별화는 *뭘 만들지 고르는 것*과 *어떻게 결정할지*에서 나온다.
+
+---
+
+## 마지막 한 마디
+
+> 1명이 20인 팀의 일을 한다.
+> 4명 + AI는 100인의 일을 한다.
+>
+> Engineering barrier is gone.
+> 남은 건 **taste**와 **judgment**.
+
+— **brotherhodu**
+github.com/brotherhodu
+</textarea>
+      </section>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/markdown/markdown.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/highlight/highlight.js"></script>
+  <script>
+    Reveal.initialize({
+      hash: true,
+      slideNumber: 'c/t',
+      transition: 'fade',
+      plugins: [RevealMarkdown, RevealHighlight]
+    });
+  </script>
+</body>
+</html>
